@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Todolist</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header dengan sapaan dan logout -->
+        <div class="header">
+            <div class="welcome-section">
+                <h1>Selamat datang, <span id="username"><%= username %> </span>!</h1>
+                <p>Mari kelola tugas-tugas Anda hari ini</p>
+                <div class="user-role" id="userRole">Administrator</div>
+            </div>
+            <div class="user-info">
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <!-- Admin Panel (hanya tampil jika user adalah admin) -->
+        <div class="admin-panel" id="adminPanel">
+            <h2>🛠️ Panel Administrator</h2>
+            
+            <!-- Stats Cards -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalUsers"></div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTodos"></div>
+                    <div class="stat-label">Total Todos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="completedTodos"></div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingTodos"></div>
+                    <div class="stat-label">Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Section (Admin Only) -->
+        <div class="user-list-section" id="userListSection">
+            <h2>👥 Manajemen User</h2>
+            
+            <!-- User Stats -->
+            <div class="user-stats">
+                <div class="user-stat-item">
+                    <div class="user-stat-number" id="adminCount">0</div>
+                    <div class="user-stat-label">Admin</div>
+                </div>
+                <div class="user-stat-item">
+                    <div class="user-stat-number" id="regularUserCount">0</div>
+                    <div class="user-stat-label">Users</div>
+                </div>
+                <div class="user-stat-item">
+                    <div class="user-stat-number" id="newUsersThisMonth">0</div>
+                    <div class="user-stat-label">Baru Bulan Ini</div>
+                </div>
+            </div>
+
+            <div class="user-actions">
+                <button class="add-user-btn" onclick="openAddUserModal()">
+                    <span>➕</span> Tambah User Baru
+                </button>
+                <input type="text" class="search-user" id="searchUser" placeholder="🔍 Cari user..." onkeyup="searchUsers()">
+            </div>
+
+            <!-- User Table -->
+            <div style="overflow-x: auto;">
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Bergabung</th>
+                            <th>Total Todos</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody">
+                        <!-- Users akan diisi oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal Add/Edit User -->
+        <div id="userModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Tambah User Baru</h3>
+                    <button class="close-btn" onclick="closeUserModal()">&times;</button>
+                </div>
+                <form class="modal-form" id="userForm">
+                    <div class="modal-input-group">
+                        <label for="modalUsername">Username</label>
+                        <input type="text" id="modalUsername" required>
+                    </div>
+                    <div class="modal-input-group">
+                        <label for="modalEmail">Email</label>
+                        <input type="email" id="modalEmail" required>
+                    </div>
+                    <div class="modal-input-group">
+                        <label for="modalPassword">Password</label>
+                        <input type="password" id="modalPassword" required>
+                    </div>
+                    <div class="modal-input-group">
+                        <label for="modalRole">Role</label>
+                        <select id="modalRole">
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="modal-buttons">
+                        <button type="button" class="modal-btn modal-btn-secondary" onclick="closeUserModal()">Batal</button>
+                        <button type="submit" class="modal-btn modal-btn-primary" id="submitUserBtn">Tambah User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content admin-view" id="mainContent">
+            <!-- Section Daftar Todo -->
+            <div class="todo-list-section">
+                <h2 id="todoListTitle">Semua Tugas</h2>
+
+                <!-- User Filter -->
+                <div class="user-filter">
+                    <button class="user-filter-btn active" onclick="filterByUser('all')">Semua User</button>
+                </div>
+                
+                <!-- Filter buttons -->
+                <div class="todo-filters">
+                    <button class="filter-btn active" onclick="filterTodos('all')">Semua</button>
+                    <button class="filter-btn" onclick="filterTodos('pending')">Belum Selesai</button>
+                    <button class="filter-btn" onclick="filterTodos('completed')">Selesai</button>
+                    <button class="filter-btn" onclick="filterTodos('high')">Prioritas Tinggi</button>
+                </div>
+
+                <!-- Todo List -->
+                <div id="todoList">
+                    <!-- Sample todos akan diisi oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal-edit">
+        <div class="modal-content-edit">
+            <div class="modal-header-edit">
+                <h3 class="modal-title-edit">Edit Tugas</h3>
+                <button class="close-btn-edit" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body-edit">
+                <form id="editTodoForm">
+                    <div class="form-group-edit">
+                        <label for="editTodoTitle">Judul Tugas</label>
+                        <input type="text" id="editTodoTitle" placeholder="Masukkan judul tugas..." required>
+                    </div>
+                    <div class="form-group-edit">
+                        <label for="editTodoDesc">Deskripsi</label>
+                        <textarea id="editTodoDesc" placeholder="Deskripsi tugas (opsional)..."></textarea>
+                    </div>
+                    <div class="form-group-edit">
+                        <label for="editTodoPriority">Prioritas</label>
+                        <select id="editTodoPriority" class="priority-select">
+                            <option value="low">🟢 Rendah</option>
+                            <option value="medium">🟡 Sedang</option>
+                            <option value="high">🔴 Tinggi</option>
+                        </select>
+                    </div>
+                    <div class="form-group-edit">
+                        <label for="editTodoDueDate">Tanggal Target</label>
+                        <input type="date" id="editTodoDueDate">
+                    </div>
+                    <div class="form-group-edit">
+                        <label for="editTodoStatus">Status</label>
+                        <select id="editTodoStatus">
+                            <option value="Pending">⏳ Belum Selesai</option>
+                            <option value="Completed">✅ Selesai</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer-edit">
+                <button class="btn-edit btn-cancel" onclick="closeEditModal(this)">Batal</button>
+                <button class="btn-edit btn-save" onclick="saveEditTodo()">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+    <script src="/js/admin.js"></script>
+
+</body>
+</html>

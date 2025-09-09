@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Todolist</title>
+    <link rel="stylesheet" href="/css/home.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header dengan sapaan dan logout -->
+        <div class="header">
+            <div class="welcome-section">
+                <h1>Selamat datang, <span id="username"> <%= username %></span>!</h1>
+                <p>Mari kelola tugas-tugas Anda hari ini</p>
+            </div>
+            <a class="logout-btn" href="/logout">Logout</a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Section Input Todo -->
+            <div class="todo-input-section">
+                <h2>Tambah Tugas Baru</h2>
+                <form id="todoForm">
+                    <div class="input-group">
+                        <label for="todoTitle">Judul Tugas</label>
+                        <input type="text" id="todoTitle" placeholder="Masukkan judul tugas..." required>
+                    </div>
+                    <div class="input-group">
+                        <label for="todoDesc">Deskripsi</label>
+                        <textarea id="todoDesc" placeholder="Deskripsi tugas (opsional)..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="todoPriority">Prioritas</label>
+                        <select id="todoPriority">
+                            <option value="low">Rendah</option>
+                            <option value="medium" selected>Sedang</option>
+                            <option value="high">Tinggi</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="todoDueDate">Tanggal Target</label>
+                        <input type="date" id="todoDueDate" value="<%= new Date().toISOString().split('T')[0] %>">
+                    </div>
+                    <button type="submit" class="add-btn">+ Tambah Tugas</button>
+                </form>
+            </div>
+
+            <!-- Section Daftar Todo -->
+            <div class="todo-list-section">
+                <h2>Daftar Tugas</h2>
+                
+                <!-- Filter buttons -->
+                <div class="todo-filters">
+                    <button class="filter-btn active" onclick="filterTodos('all')">Semua</button>
+                    <button class="filter-btn" onclick="filterTodos('pending')">Belum Selesai</button>
+                    <button class="filter-btn" onclick="filterTodos('completed')">Selesai</button>
+                    <button class="filter-btn" onclick="filterTodos('high')">Prioritas Tinggi</button>
+                </div>
+
+                <!-- Todo List -->
+                <div id="todoList">
+                    <!-- Todo items will be added here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Todo Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Tugas</h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editTodoForm">
+                    <div class="form-group">
+                        <label for="editTodoTitle">Judul Tugas</label>
+                        <input type="text" id="editTodoTitle" placeholder="Masukkan judul tugas..." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTodoDesc">Deskripsi</label>
+                        <textarea id="editTodoDesc" placeholder="Deskripsi tugas (opsional)..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTodoPriority">Prioritas</label>
+                        <select id="editTodoPriority" class="priority-select">
+                            <option value="low">🟢 Rendah</option>
+                            <option value="medium">🟡 Sedang</option>
+                            <option value="high">🔴 Tinggi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTodoDueDate">Tanggal Target</label>
+                        <input type="date" id="editTodoDueDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="editTodoStatus">Status</label>
+                        <select id="editTodoStatus">
+                            <option value="Pending">⏳ Belum Selesai</option>
+                            <option value="Completed">✅ Selesai</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeEditModal(this)">Batal</button>
+                <button class="btn btn-save" onclick="saveEditTodo()">Simpan Perubahan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/home.js"></script>
+</body>
+</html>
