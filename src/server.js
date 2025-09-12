@@ -1,8 +1,10 @@
 const path = require('path')
+const fs = require('fs')
 const express = require('express')
 const bodyParser = require('body-parser')
 const bcrypt = require('bcrypt')
 const session = require('express-session')
+const morgan = require('morgan')
 const db = require('./db')
 const userRouter = require('./users')
 const todoRouter = require('./todo')
@@ -29,8 +31,9 @@ app.set('view engine', 'ejs')
 app.use('/todo', todoRouter)
 // users
 app.use('/users', userRouter)
-
-
+// logging
+const accessLogStream = fs.createWriteStream(path.join(__dirname,'..','logs', 'access.log'), { flags: 'a' })
+app.use(morgan('combined', { stream: accessLogStream }))
 
 // -- ROUTES --
 // login
