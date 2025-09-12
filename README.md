@@ -33,6 +33,8 @@ TodoApp
 ├───node_modules
 ├───db
 │   └───database.db
+├───logs
+│   └───access.log
 ├───public
 │   ├───css
 │   │   ├───style.css
