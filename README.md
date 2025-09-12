@@ -59,7 +59,7 @@ TodoApp
 └───README.md
 ```
 ___
-## Installasi
+## Instalasi
 
 1. Clone repository ini
 2. Install dependency dengan menjalankan perintah `npm install`
